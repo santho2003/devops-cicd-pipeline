@@ -87,7 +87,11 @@ jobs:
     needs: test-and-build
 
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-
+    
+    concurrency:
+      group: devops-cicd-production
+      cancel-in-progress: false
+    
     runs-on: [self-hosted, Windows, X64]
 
     permissions:
