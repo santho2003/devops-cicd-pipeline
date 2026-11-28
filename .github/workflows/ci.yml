@@ -105,38 +105,45 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Pull latest Docker image
-        run: docker compose pull
+      - name: Deploy with automatic rollback
+          shell: powershell
+          env:
+            IMAGE_TAG: ${{ github.sha }}
+          run: |
+            ./scripts/deploy.ps1
 
-      - name: Deploy application
-        run: docker compose up -d
+      # - name: Pull latest Docker image
+      #   run: docker compose pull
+
+      # - name: Deploy application
+      #   run: docker compose up -d
 
       
-      - name: Verify deployment health
-        shell: powershell
-        run: |
-          $healthy = $false
+      # - name: Verify deployment health
+      #   shell: powershell
+      #   run: |
+      #     $healthy = $false
 
-          for ($i = 1; $i -le 20; $i++) {
-              try {
-                  $response = Invoke-RestMethod `
-                      -Uri "http://localhost:5000/health" `
-                      -TimeoutSec 3
+      #     for ($i = 1; $i -le 20; $i++) {
+      #         try {
+      #             $response = Invoke-RestMethod `
+      #                 -Uri "http://localhost:5000/health" `
+      #                 -TimeoutSec 3
 
-                  if ($response.status -eq "healthy") {
-                      Write-Host "Deployment health check passed!"
-                      $healthy = $true
-                      break
-                  }
-              }
-              catch {
-                  Write-Host "Waiting for application... Attempt $i"
-              }
+      #             if ($response.status -eq "healthy") {
+      #                 Write-Host "Deployment health check passed!"
+      #                 $healthy = $true
+      #                 break
+      #             }
+      #         }
+      #         catch {
+      #             Write-Host "Waiting for application... Attempt $i"
+      #         }
 
-              Start-Sleep -Seconds 2
-          }
+      #         Start-Sleep -Seconds 2
+      #     }
 
-          if (-not $healthy) {
-              docker compose logs
-              throw "Deployment health check failed!"
-          }
+      #     if (-not $healthy) {
+      #         docker compose logs
+      #         throw "Deployment health check failed!"
+      #     }

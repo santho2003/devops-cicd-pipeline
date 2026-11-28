@@ -5,9 +5,9 @@ app = Flask(__name__)
 @app.route("/")
 def home():
     return jsonify({
-        "message": "Version 2 - Automatically deployed through CI/CD!",
+        "message": "Version 3 - Persistent automatic rollback enabled!",
         "status": "success",
-        "version": "2.0"
+        "version": "3.0"
     })
 
 @app.route("/health")
